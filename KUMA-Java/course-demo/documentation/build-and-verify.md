@@ -74,6 +74,22 @@ Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in ...PostgresRepositoryInte
 Built JAR: `backend/target/product-finder-0.1.0-SNAPSHOT.jar`, 61,325,460 bytes (Spring Boot
 executable JAR with all runtime dependencies).
 
+> **Later test count.** The 100-test result above is the record of this build. Tests were added
+> afterwards for Stage 3 Section 4 (deterministic boundaries, the size-matching fix and the CLI
+> `/save` command and reply spacing). The current full run, with Docker running, from `backend/`:
+>
+> ```powershell
+> .\mvnw.cmd test
+> ```
+>
+> ```
+> Tests run: 142, Failures: 0, Errors: 0, Skipped: 0   (28 test classes)
+> BUILD SUCCESS
+> ```
+>
+> The `my-agent.jar` used in this record predates those changes; rebuild and copy it (sections 2
+> and 3) before the official evaluation.
+
 ## 3. Copy the JAR to course-demo/my-agent.jar
 
 Run in Git Bash from `course-demo/` (PowerShell equivalent:

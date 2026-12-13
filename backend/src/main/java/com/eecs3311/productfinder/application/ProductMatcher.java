@@ -10,6 +10,7 @@ import com.eecs3311.productfinder.application.llm.LLMRole;
 import com.eecs3311.productfinder.application.llm.SchemaGuidedPromptBuilder;
 import com.eecs3311.productfinder.domain.catalog.Listing;
 import com.eecs3311.productfinder.domain.catalog.Product;
+import com.eecs3311.productfinder.domain.catalog.ProductCategory;
 import com.eecs3311.productfinder.domain.chat.Requirements;
 import com.eecs3311.productfinder.infrastructure.persistence.ProductRepository;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,16 @@ import java.util.Set;
 
 @Service
 public class ProductMatcher {
+
+    /**
+     * Apparel and footwear sizes must match exactly: design.md says to preserve sizing systems rather
+     * than treat sizes as interchangeable, so a size 9 request must not match size 11. Text sizes
+     * (e.g. "M") and size systems are already compared exactly. Other numbers remain minimums.
+     */
+    private static final Map<ProductCategory, Set<String>> EXACT_MATCH_ATTRIBUTES = Map.of(
+            ProductCategory.FOOTWEAR, Set.of("size"),
+            ProductCategory.CLOTHING_BOTTOM, Set.of("waistInches", "inseamInches")
+    );
 
     private static final String MATCH_SCHEMA = """
             {
@@ -73,7 +84,7 @@ public class ProductMatcher {
         List<Candidate> eligible = new ArrayList<>();
         for (Product product : productRepository.findWithListingsByCategory(requirements.category())) {
             schemaRegistry.validateOrThrow(product.getCategory(), product.getAttributes());
-            if (!matchesAttributes(product.getAttributes(), requirements.attributes())) {
+            if (!matchesAttributes(requirements.category(), product.getAttributes(), requirements.attributes())) {
                 continue;
             }
             ProfileSettings effectiveProfile = withRequirementBrandExclusions(profile, requirements);
@@ -171,24 +182,38 @@ public class ProductMatcher {
         return new ProfileSettings(profile.budget(), excluded, profile.conditions());
     }
 
-    private boolean matchesAttributes(Map<String, Object> productAttributes, Map<String, Object> requiredAttributes) {
+    private boolean matchesAttributes(
+            ProductCategory category,
+            Map<String, Object> productAttributes,
+            Map<String, Object> requiredAttributes
+    ) {
+        Set<String> exactAttributes = EXACT_MATCH_ATTRIBUTES.getOrDefault(category, Set.of());
         return requiredAttributes.entrySet().stream()
-                .allMatch(entry -> matchesValue(productAttributes.get(entry.getKey()), entry.getValue()));
+                .allMatch(entry -> matchesValue(
+                        productAttributes.get(entry.getKey()),
+                        entry.getValue(),
+                        exactAttributes.contains(entry.getKey())));
     }
 
-    private boolean matchesValue(Object actual, Object expected) {
+    /**
+     * A required number is a minimum ("at least 16 GB"), except for sizes listed in
+     * EXACT_MATCH_ATTRIBUTES, which must be equal.
+     */
+    private boolean matchesValue(Object actual, Object expected, boolean exact) {
         if (actual == null || expected == null) {
             return Objects.equals(actual, expected);
         }
         if (actual instanceof Number actualNumber && expected instanceof Number expectedNumber) {
-            return new BigDecimal(actualNumber.toString()).compareTo(new BigDecimal(expectedNumber.toString())) >= 0;
+            int comparison = new BigDecimal(actualNumber.toString())
+                    .compareTo(new BigDecimal(expectedNumber.toString()));
+            return exact ? comparison == 0 : comparison >= 0;
         }
         if (actual instanceof Collection<?> actualValues && expected instanceof Collection<?> expectedValues) {
             return expectedValues.stream().allMatch(expectedValue ->
-                    actualValues.stream().anyMatch(actualValue -> matchesValue(actualValue, expectedValue)));
+                    actualValues.stream().anyMatch(actualValue -> matchesValue(actualValue, expectedValue, exact)));
         }
         if (actual instanceof Collection<?> actualValues) {
-            return actualValues.stream().anyMatch(actualValue -> matchesValue(actualValue, expected));
+            return actualValues.stream().anyMatch(actualValue -> matchesValue(actualValue, expected, exact));
         }
         if (actual instanceof String actualText && expected instanceof String expectedText) {
             return actualText.equalsIgnoreCase(expectedText);

@@ -65,6 +65,7 @@ public class ProductFinderCli implements CommandLineRunner {
     public void run(String... args) {
         ConsoleInput input = new ConsoleInput();
         System.out.println("Product Finder CLI. Type 'help' to see commands.");
+        System.out.println();
         while (true) {
             String line = input.readLine("price-agent> ");
             if (line == null || line.trim().equalsIgnoreCase("exit")) {
@@ -79,6 +80,8 @@ public class ProductFinderCli implements CommandLineRunner {
                 String message = exception.getMessage();
                 System.out.println("Error: " + (message == null ? exception.getClass().getSimpleName() : message));
             }
+            // A blank line separates each command's output from the next prompt.
+            System.out.println();
         }
     }
 
@@ -166,8 +169,9 @@ public class ProductFinderCli implements CommandLineRunner {
     }
 
     private void chat(ConsoleInput input) {
-        System.out.println("Chat started. Send a message, or use /confirm, /cancel, /retry, /buywait, or /back.");
+        System.out.println("Chat started. Send a message, or use /confirm, /cancel, /retry, /save, /buywait, or /back.");
         printChat(agentService.current(currentUser.getId()));
+        System.out.println();
         while (true) {
             String message = input.readLine("chat> ");
             if (message == null || message.equalsIgnoreCase("/back") || message.equalsIgnoreCase("exit")) {
@@ -176,13 +180,14 @@ public class ProductFinderCli implements CommandLineRunner {
             if (message.isBlank()) {
                 continue;
             }
-            ChatFlowResponse response;
             if (message.equalsIgnoreCase("/confirm")) {
-                response = agentService.confirmRequirements(currentUser.getId());
+                printChat(agentService.confirmRequirements(currentUser.getId()));
             } else if (message.equalsIgnoreCase("/cancel")) {
-                response = agentService.cancelConfirmation(currentUser.getId());
+                printChat(agentService.cancelConfirmation(currentUser.getId()));
             } else if (message.equalsIgnoreCase("/retry")) {
-                response = agentService.retryMatch(currentUser.getId());
+                printChat(agentService.retryMatch(currentUser.getId()));
+            } else if (message.equalsIgnoreCase("/save")) {
+                saveRecommendation();
             } else if (message.equalsIgnoreCase("/buywait")) {
                 String urgency = input.readLine("How urgently do you need it? ");
                 BuyWaitRecommendation recommendation = agentService.recommend(currentUser.getId(), urgency);
@@ -190,11 +195,11 @@ public class ProductFinderCli implements CommandLineRunner {
                 if (recommendation.priceHistory() == null) {
                     System.out.println("No price history is available.");
                 }
-                continue;
             } else {
-                response = agentService.handleMessage(currentUser.getId(), message);
+                printChat(agentService.handleMessage(currentUser.getId(), message));
             }
-            printChat(response);
+            // A blank line separates each reply from the next chat prompt.
+            System.out.println();
         }
     }
 
@@ -213,6 +218,7 @@ public class ProductFinderCli implements CommandLineRunner {
                     match.product().getName(), match.product().getModel(),
                     match.bestListing().getPrice(), match.bestListing().getRetailer().getName());
             System.out.println("Trade-offs: " + match.explanation());
+            System.out.println("Type /save to add it to your saved list, or /buywait for buy-or-wait advice.");
         }
         if (response.noMatchMessage() != null) {
             System.out.println(response.noMatchMessage());
@@ -252,9 +258,26 @@ public class ProductFinderCli implements CommandLineRunner {
         }
     }
 
+    /**
+     * Saves the recommendation shown in chat, with its offer, the same way as the web app's Save button
+     * (SavedProductWorkflowService checks it is still the presented match).
+     */
+    private void saveRecommendation() {
+        var match = agentService.current(currentUser.getId()).match();
+        if (match == null) {
+            System.out.println("There is no recommendation to save yet.");
+            return;
+        }
+        printAddResult(savedProductWorkflowService.saveRecommendation(
+                currentUser.getId(), match.product().getId()));
+    }
+
     private void confirmAdd(String productId) {
         long id = parseId(productId);
-        ProductAddResult result = savedProductWorkflowService.confirmAdd(currentUser.getId(), id);
+        printAddResult(savedProductWorkflowService.confirmAdd(currentUser.getId(), id));
+    }
+
+    private void printAddResult(ProductAddResult result) {
         System.out.println(switch (result.status()) {
             case ADDED -> "Product added to your saved list";
             case ALREADY_SAVED -> "Product is already in your saved list";
@@ -379,6 +402,7 @@ public class ProductFinderCli implements CommandLineRunner {
                 Commands:
                   register, login, logout
                   chat                              Start product search chat
+                                                    (/save in chat saves the recommendation)
                   list                              Show saved products
                   add <product-name>                Add a product or get a suggestion
                   confirm-add <product-id>           Accept a suggested product

@@ -114,7 +114,7 @@ Set-Location backend
 java -jar target\product-finder-0.1.0-SNAPSHOT.jar --app.cli.enabled=true
 ```
 
-Wait for the `price-agent>` prompt and use `register` or `login` first. The interactive CLI supports chat and requirement confirmation, buy/wait advice, saved-list add/remove and product details, best prices, review summaries, personal notes, profile settings, and share-link creation. Enter `help` to see all commands; use `clear` or `cls` to clear the terminal screen and `exit` to quit. Windows uses its native `cls` command; other platforms use ANSI escape sequences, so use an ANSI-compatible terminal there. The `share` command prints a frontend link using `app.frontend-url` (default `http://localhost:5173`); viewing that link requires the web backend and React frontend to be running.
+Wait for the `price-agent>` prompt and use `register` or `login` first. The interactive CLI supports chat and requirement confirmation, saving a chat recommendation, buy/wait advice, saved-list add/remove and product details, best prices, review summaries, personal notes, profile settings, and share-link creation. Enter `help` to see all commands; use `clear` or `cls` to clear the terminal screen and `exit` to quit. Windows uses its native `cls` command; other platforms use ANSI escape sequences, so use an ANSI-compatible terminal there. The `share` command prints a frontend link using `app.frontend-url` (default `http://localhost:5173`); viewing that link requires the web backend and React frontend to be running.
 
 ### CLI example
 
@@ -124,12 +124,13 @@ At `price-agent>`, enter `register` and follow the username and password prompts
 price-agent> chat
 chat> enter what you want here
 chat> /confirm
+chat> /save
 chat> /back
-price-agent> add iPhone 15
+price-agent> add iPhone 16
 price-agent> list
 ```
 
-Answer any follow-up questions before `/confirm`. If `add` returns a suggestion, use `confirm-add <product-id>` with the ID it prints. Use the ID shown by `list` with commands such as `product <product-id>`, `price <product-id>`, `summary <product-id>`, and `note <product-id> Check warranty`.
+Answer any follow-up questions before `/confirm`. If a recommendation is returned, `/save` adds it to your saved list with the offer that was shown, like **Save product** in the web app; `/buywait` asks for buy-or-wait advice. If `add` returns a suggestion, use `confirm-add <product-id>` with the ID it prints. Use the ID shown by `list` with commands such as `product <product-id>`, `price <product-id>`, `summary <product-id>`, and `note <product-id> Check warranty`.
 
 ## Tests and checks
 
