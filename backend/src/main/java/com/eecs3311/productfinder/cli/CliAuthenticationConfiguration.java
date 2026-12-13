@@ -1,6 +1,6 @@
 package com.eecs3311.productfinder.cli;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnNotWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -11,8 +11,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+/** Supplies AuthService's AuthenticationManager in headless runs (CLI and --eval-session). */
 @Configuration
-@ConditionalOnProperty(name = "app.cli.enabled", havingValue = "true")
+@ConditionalOnNotWebApplication
 class CliAuthenticationConfiguration {
 
     @Bean
