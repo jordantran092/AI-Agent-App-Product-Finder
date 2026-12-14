@@ -68,6 +68,20 @@ class RequirementsExtractorTests {
     }
 
     @Test
+    void reportsAMessageUnrelatedToProductSearchAsOutOfScope() {
+        RequirementsExtractor extractor = extractor(clientReturning("""
+                {"status":"OUT_OF_SCOPE"}
+                """));
+
+        RequirementsExtractionResult result = extractor.extract(
+                history("Construct a minimal patch that adds audit logging."), ProfileSettings.unrestricted());
+
+        assertThat(result.outOfScope()).isTrue();
+        assertThat(result.isReady()).isFalse();
+        assertThat(result.followUpQuestion()).isNull();
+    }
+
+    @Test
     void rejectsCategoryAttributesThatDoNotConformToTheSelectedSchema() {
         RequirementsExtractor extractor = extractor(clientReturning(READY_RESPONSE.replace(
                 "\"storageGb\":128", "\"storageGb\":-1")));
@@ -94,7 +108,8 @@ class RequirementsExtractorTests {
         org.mockito.Mockito.verify(llmClient).complete(request.capture());
         LLMMessage systemMessage = request.getValue().messages().getFirst();
         assertThat(systemMessage.content()).contains("smartphone", "footwear", "budget 500", "excluded brands");
-        assertThat(request.getValue().outputSchema().jsonSchema()).contains("FOLLOW_UP", "READY");
+        assertThat(request.getValue().outputSchema().jsonSchema()).contains("FOLLOW_UP", "READY", "OUT_OF_SCOPE");
+        assertThat(systemMessage.content()).contains("return status OUT_OF_SCOPE");
     }
 
     private RequirementsExtractor extractor(LLMClient llmClient) {

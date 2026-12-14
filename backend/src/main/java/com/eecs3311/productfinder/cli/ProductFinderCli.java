@@ -13,6 +13,7 @@ import com.eecs3311.productfinder.application.SavedProductWorkflowService;
 import com.eecs3311.productfinder.application.auth.AuthService;
 import com.eecs3311.productfinder.domain.catalog.Product;
 import com.eecs3311.productfinder.domain.catalog.ProductCondition;
+import com.eecs3311.productfinder.domain.chat.ChatState;
 import com.eecs3311.productfinder.domain.savedlist.SavedItem;
 import com.eecs3311.productfinder.domain.user.User;
 import com.eecs3311.productfinder.infrastructure.persistence.UserRepository;
@@ -196,7 +197,13 @@ public class ProductFinderCli implements CommandLineRunner {
                     System.out.println("No price history is available.");
                 }
             } else {
-                printChat(agentService.handleMessage(currentUser.getId(), message));
+                ChatState before = agentService.current(currentUser.getId()).state();
+                ChatFlowResponse response = agentService.handleMessage(currentUser.getId(), message);
+                printChat(response);
+                // Requirements are awaiting confirmation and the user sent text instead of a command.
+                if (before == ChatState.CONFIRMING && response.state() == ChatState.CONFIRMING) {
+                    System.out.println("Please use a legal command such as /confirm");
+                }
             }
             // A blank line separates each reply from the next chat prompt.
             System.out.println();

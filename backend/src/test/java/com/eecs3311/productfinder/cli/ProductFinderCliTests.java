@@ -123,6 +123,36 @@ class ProductFinderCliTests {
                 .doesNotContain("Type /save");
     }
 
+    @Test
+    void textSentWhileConfirmingIsAnsweredAndRemindsTheUserToUseACommand() {
+        when(agentService.current(USER_ID)).thenReturn(response(ChatState.CONFIRMING, null));
+        when(agentService.handleMessage(USER_ID, "The requirements look right."))
+                .thenReturn(response(ChatState.CONFIRMING, null));
+
+        assertThat(runChat("The requirements look right."))
+                .contains("Please use a legal command such as /confirm");
+    }
+
+    @Test
+    void noCommandReminderWhenTheMessageLeavesConfirmation() {
+        when(agentService.current(USER_ID)).thenReturn(response(ChatState.CONFIRMING, null));
+        when(agentService.handleMessage(USER_ID, "Actually I want something else."))
+                .thenReturn(response(ChatState.GATHERING, null));
+
+        assertThat(runChat("Actually I want something else."))
+                .doesNotContain("Please use a legal command");
+    }
+
+    @Test
+    void noCommandReminderOutsideConfirmation() {
+        when(agentService.current(USER_ID)).thenReturn(response(ChatState.GATHERING, null));
+        when(agentService.handleMessage(USER_ID, "I need a laptop."))
+                .thenReturn(response(ChatState.CONFIRMING, null));
+
+        assertThat(runChat("I need a laptop."))
+                .doesNotContain("Please use a legal command");
+    }
+
     /** Signs in, opens chat, sends one chat line, then leaves. Returns everything printed. */
     private String runChat(String chatLine) {
         String script = String.join("\n", "login", "shopper", "a-test-password", "chat", chatLine, "/back", "exit", "");

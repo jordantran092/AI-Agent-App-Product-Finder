@@ -100,6 +100,15 @@ public final class EvalSession {
     }
 
     private String describe(ChatFlowResponse response) {
+        if (response.outOfScope()) {
+            String refusal = response.history().get(response.history().size() - 1).content();
+            return switch (response.state()) {
+                case CONFIRMING -> refusal + "\nReply /confirm to search, or /cancel to start over.";
+                case PRESENTING -> refusal
+                        + "\nReply /buywait <how urgently you need it> for buy-or-wait advice, or /retry to search again.";
+                case GATHERING, SEARCHING -> refusal;
+            };
+        }
         if (response.match() != null) {
             var match = response.match();
             var listing = match.bestListing();

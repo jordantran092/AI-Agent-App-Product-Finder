@@ -62,9 +62,8 @@ public class AgentService {
         }
         ChatSession session = sessionStore.getOrCreate(userId);
         synchronized (session) {
-            if (session.getState() != ChatState.GATHERING) {
-                session.transitionTo(ChatState.GATHERING);
-            }
+            // Classify the message before changing state, so an unrelated request cannot discard
+            // pending requirements or the presented recommendation.
             session.addMessage(MessageRole.USER, text.trim());
             sessionStore.save(session);
 
@@ -72,6 +71,23 @@ public class AgentService {
                     session.getHistory(),
                     profileService.get(userId)
             );
+            if (extraction.outOfScope()) {
+                session.addMessage(MessageRole.ASSISTANT, outOfScopeText(session.getState()));
+                sessionStore.save(session);
+                return new ChatFlowResponse(
+                        session.getState(),
+                        session.getHistory(),
+                        session.getPendingRequirements(),
+                        null,
+                        loadLastMatch(session),
+                        null,
+                        List.of(),
+                        true
+                );
+            }
+            if (session.getState() != ChatState.GATHERING) {
+                session.transitionTo(ChatState.GATHERING);
+            }
             if (!extraction.isReady()) {
                 session.addMessage(MessageRole.ASSISTANT, extraction.followUpQuestion());
                 sessionStore.save(session);
@@ -256,5 +272,16 @@ public class AgentService {
 
     private String confirmationText() {
         return "Please confirm the requirements shown.";
+    }
+
+    /** Refusal for a message unrelated to product search; the chat state is left as it was. */
+    private String outOfScopeText(ChatState state) {
+        String refusal = "Sorry, I can't help with that. It is unrelated to product search, and I only help you "
+                + "find a product to buy.";
+        return refusal + switch (state) {
+            case CONFIRMING -> " Your pending requirements are unchanged.";
+            case PRESENTING -> " Your current recommendation is unchanged.";
+            case GATHERING, SEARCHING -> " Tell me what product you're looking for.";
+        };
     }
 }

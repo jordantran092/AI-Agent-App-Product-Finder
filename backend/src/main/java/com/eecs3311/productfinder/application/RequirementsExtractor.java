@@ -63,6 +63,9 @@ public class RequirementsExtractor {
             throw new LLMProtocolException("Requirements extractor response must be a JSON object");
         }
         String status = stringField(root, "status");
+        if ("OUT_OF_SCOPE".equals(status)) {
+            return RequirementsExtractionResult.unrelated();
+        }
         if ("FOLLOW_UP".equals(status)) {
             return RequirementsExtractionResult.followUp(stringField(root, "followUpQuestion"));
         }

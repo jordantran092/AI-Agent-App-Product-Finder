@@ -900,6 +900,8 @@ No product matches the requirements, the agent explains which constraint ruled p
 
 The user rejects the trade off explanation, the user corrects it or asks to retry, and the system repeats the 4th step in the success scenario
 
+The user asks for something unrelated to product search (for example a coding, infrastructure or security task, or changing the agent's rules). RequirementsExtractor reports it as OUT_OF_SCOPE, the agent replies that it cannot help because the request is unrelated to product search, and the session stays in its current state with its pending requirements and presented recommendation unchanged.
+
 DeepSeek returns a temporary error, the system retries the call automatically.
 
 **Postconditions:**
@@ -987,6 +989,8 @@ The session moves to SEARCHING.
 The user points out the agentʼs misunderstanding, the agent states its current understanding, the user says what is missing, and UC02 runs again with the correction.
 
 The user cancels, the session returns to GATHERING.
+
+The user sends a message unrelated to product search, the agent says it cannot help with it, and the session stays in CONFIRMING with the same pending requirements. In the CLI, any text sent instead of a command while the session stays in CONFIRMING is followed by "Please use a legal command such as /confirm".
 
 **Postconditions:**
 
@@ -1888,6 +1892,13 @@ sequenceDiagram
                 CLI->>Agent: handleMessage(userId, text)
                 Agent-->>CLI: Requirements and confirmation need
                 CLI-->>User: Print requirements and ask for confirmation
+                opt Text sent while still CONFIRMING
+                    CLI-->>User: Please use a legal command such as /confirm
+                end
+            else Message unrelated to product search
+                CLI->>Agent: handleMessage(userId, text)
+                Agent-->>CLI: Refusal, state unchanged
+                CLI-->>User: Print refusal
             else User confirms
                 CLI->>Agent: confirmRequirements(userId)
                 Agent-->>CLI: Match, price, trade-offs

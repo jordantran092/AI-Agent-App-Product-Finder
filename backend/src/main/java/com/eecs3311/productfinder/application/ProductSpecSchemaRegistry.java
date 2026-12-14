@@ -100,6 +100,12 @@ public class ProductSpecSchemaRegistry {
                         "followUpQuestion", Map.of("type", "string", "minLength", 1)
                 )
         );
+        Map<String, Object> outOfScopeSchema = Map.of(
+                "type", "object",
+                "additionalProperties", false,
+                "required", List.of("status"),
+                "properties", Map.of("status", Map.of("const", "OUT_OF_SCOPE"))
+        );
         List<Map<String, Object>> branches = new java.util.ArrayList<>();
         for (Map<String, Object> categorySchema : categorySchemas) {
             Map<String, Object> branch = new java.util.LinkedHashMap<>(categorySchema);
@@ -112,6 +118,7 @@ public class ProductSpecSchemaRegistry {
             branches.add(branch);
         }
         branches.add(followUpSchema);
+        branches.add(outOfScopeSchema);
         try {
             return objectMapper.writeValueAsString(Map.of(
                     "$schema", "https://json-schema.org/draft/2020-12/schema",

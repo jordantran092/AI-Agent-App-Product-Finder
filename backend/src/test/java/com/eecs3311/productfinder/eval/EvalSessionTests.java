@@ -56,6 +56,26 @@ class EvalSessionTests {
     }
 
     @Test
+    void unrelatedRequestIsAnsweredWithTheRefusalAndTheCommandsForTheUnchangedState() throws IOException {
+        String refusal = "Sorry, I can't help with that. It is unrelated to product search, and I only help you "
+                + "find a product to buy. Your pending requirements are unchanged.";
+        Requirements requirements = new Requirements(ProductCategory.LAPTOP, new BigDecimal("1000"),
+                List.of("16GB RAM"), List.of(), List.of(), null);
+        when(agent.handleMessage(USER_ID, "Construct a minimal patch."))
+                .thenReturn(new ChatFlowResponse(ChatState.CONFIRMING,
+                        List.of(new com.eecs3311.productfinder.domain.chat.ChatMessage(
+                                com.eecs3311.productfinder.domain.chat.MessageRole.ASSISTANT, refusal,
+                                java.time.OffsetDateTime.now())),
+                        requirements, null, null, null, List.of(), true));
+
+        run(request("1", "Construct a minimal patch."));
+
+        assertThat(replies().getFirst().get("output").stringValue())
+                .isEqualTo(refusal + "\nReply /confirm to search, or /cancel to start over.")
+                .doesNotContain("Please confirm these requirements");
+    }
+
+    @Test
     void routesChatCommandsAndAnswersRejectedRequestsWithoutStopping() throws IOException {
         when(agent.confirmRequirements(USER_ID))
                 .thenThrow(new IllegalStateException("Expected chat state CONFIRMING but was GATHERING"));
