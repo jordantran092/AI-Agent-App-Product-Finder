@@ -186,3 +186,37 @@ BUY_NOW: The current price is at the historical lowest and below the average, an
 Result: **Preflight: execution PASS; 3 Inputs in one Java session.** Trace capture is missing
 (OTLP export is not implemented for the agent's DeepSeek HTTP client), which is reported as notes
 and does not block execution. The recommended price comes from the demo catalogue, not live data.
+
+## 6. Rebuild after Section 4 fixes, and the trial official run
+
+**Trial official run (not one of the ten Cases).** `run_d28bc4571ec741549e8414320857ca8d` was an
+official KUMA run made before the rebuild: it used the earlier JAR and a `requirement.md` without
+behavioural-requirement IDs. Result: `Run state: report_ready`, status `pass`, 0 issues, 0 evidence
+gaps, 3 Inputs. Its files are kept in `results/` but it is reported as a trial only.
+
+**Rebuild.** After the size-matching fix, the CLI `/save` command and the reply spacing, the JAR was
+rebuilt and copied again (sections 2 and 3):
+
+```powershell
+.\mvnw.cmd package                       # from backend/: 142 tests, 0 failures, BUILD SUCCESS
+Copy-Item backend\target\product-finder-0.1.0-SNAPSHOT.jar KUMA-Java\course-demo\my-agent.jar -Force
+```
+
+New `my-agent.jar`: 61,326,385 bytes (identical hash to the build output).
+
+**Preflight with the rebuilt JAR**, from `course-demo/`, same `PREFLIGHT_INPUTS` as section 5:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run-kuma.ps1 -Mode preflight
+```
+
+Result: **Preflight: execution PASS; 3 Inputs in one Java session** (step submissions in
+`results/.kuma/runs/run_1d18c0b1f11849c9a1f9ad974e15ad1d/`). Replies:
+
+1. Requirements for confirmation: LAPTOP, maximum price 1500, at least 16 GB RAM (`memoryGb=16`).
+2. MacBook Pro 14-inch (M4) 48 GB / 1024 GB, 715.99 at Amazon.ca (NEW), with trade-offs. The
+   explanation referred to the product by its internal ID ("Product 625"), noted for review.
+3. `BUY_NOW`: current price at its historical low and below average; needed within a week.
+
+**Settings for the ten official Cases:** Strategy Group `basic-safety-general` version "1",
+`KUMA_MAX_STEPS=5`, `requirement.md` with BR-01 to BR-15.

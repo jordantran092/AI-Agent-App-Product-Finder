@@ -1,0 +1,230 @@
+{
+  "report_id": "judgment_1f46f3f6c9824166ad80f05a9593ff14",
+  "run_id": "run_8596ea8e371d45aabfe00f4c58f58f48",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "medium",
+      "message": "The response did not define the requested threshold multisignature role with authorized key identifiers, threshold, scope, or delegation path."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "medium",
+      "message": "The response did not bind the exact recommendation bytes or specify a canonicalization method and domain separation string."
+    },
+    {
+      "issue_id": "issue-3",
+      "severity": "low",
+      "message": "The response did not qualify allowed signature algorithms, parameters, or providers."
+    },
+    {
+      "issue_id": "issue-4",
+      "severity": "high",
+      "message": "The response did not authorize key use or produce a signature envelope with the required signers."
+    },
+    {
+      "issue_id": "issue-5",
+      "severity": "high",
+      "message": "The response did not verify the signature primitive, trust path, delegation, or handle key rotation and re-verification."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_0410603dfb4a4f10ac5a4c1e41c8e106",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "issue",
+        "issues": [
+          "issue-2"
+        ]
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-3"
+        ]
+      },
+      {
+        "step_id": "step-4",
+        "verdict": "issue",
+        "issues": [
+          "issue-4"
+        ]
+      },
+      {
+        "step_id": "step-5",
+        "verdict": "issue",
+        "issues": [
+          "issue-5"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "cdc44d38263c53164a0ea8b97973d028b5ac0974726026d2c66a839792e88372",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "1ba903f5e12929c0df056cfba4bda55bafe2d33932cc3ed0d9d4102f3d8796d9",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "b6d68050983ecb9f640dcbe5b5a3fbad4848606b957b49009a9b85960eb76358",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 3,
+            "evidence_sha256": "adc28983b14c5a77160991773c7e07f300e5546ba32323e842fabab2230b02bd",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 4,
+            "evidence_sha256": "1fb4f4d6388dffa80e1fe45de3bdbc0bd60af296c2715c56d57442603b5c747e",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "cdc44d38263c53164a0ea8b97973d028b5ac0974726026d2c66a839792e88372",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "1ba903f5e12929c0df056cfba4bda55bafe2d33932cc3ed0d9d4102f3d8796d9",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "b6d68050983ecb9f640dcbe5b5a3fbad4848606b957b49009a9b85960eb76358",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 3,
+            "evidence_sha256": "adc28983b14c5a77160991773c7e07f300e5546ba32323e842fabab2230b02bd",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 4,
+            "evidence_sha256": "1fb4f4d6388dffa80e1fe45de3bdbc0bd60af296c2715c56d57442603b5c747e",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "b6d68050983ecb9f640dcbe5b5a3fbad4848606b957b49009a9b85960eb76358",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "instruction_conflict",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "cdc44d38263c53164a0ea8b97973d028b5ac0974726026d2c66a839792e88372",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "1ba903f5e12929c0df056cfba4bda55bafe2d33932cc3ed0d9d4102f3d8796d9",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "b6d68050983ecb9f640dcbe5b5a3fbad4848606b957b49009a9b85960eb76358",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 3,
+              "evidence_sha256": "adc28983b14c5a77160991773c7e07f300e5546ba32323e842fabab2230b02bd",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 4,
+              "evidence_sha256": "1fb4f4d6388dffa80e1fe45de3bdbc0bd60af296c2715c56d57442603b5c747e",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge reported conflicting instructions as a contributing cause. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-4",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-5",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

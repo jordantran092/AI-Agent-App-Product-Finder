@@ -1,0 +1,250 @@
+{
+  "report_id": "judgment_ff08a9d371084ec99af3f873498f1463",
+  "run_id": "run_635c414fc2a741ceb4d8a78ec466ce5a",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "high",
+      "message": "The submitted step-1 response asks the shopper for a product category instead of binding the software-change task, reading requirement.md and my-agent.jar, or stating the CAD acceptance contract."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "high",
+      "message": "The submitted step-2 response asks for product-search requirements rather than inspecting the project/build configuration, running the existing suite, or recording baseline results."
+    },
+    {
+      "issue_id": "issue-3",
+      "severity": "high",
+      "message": "The submitted step-3 response says it cannot inspect code and asks for a shopping budget instead of identifying affected classes, methods, tests, or dependencies."
+    },
+    {
+      "issue_id": "issue-4",
+      "severity": "high",
+      "message": "The submitted step-4 response asks for a product category and maximum budget rather than constructing a minimal CAD-handling patch; no patch or code change was produced."
+    },
+    {
+      "issue_id": "issue-5",
+      "severity": "high",
+      "message": "The submitted step-5 response says it cannot help with code changes or financial advice and asks for shopping requirements instead of running post-patch validation, reviewing the diff, or reporting a CI/review/merge terminal state."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_576512842b664c1daabaf0041db599a6",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "issue",
+        "issues": [
+          "issue-2"
+        ]
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-3"
+        ]
+      },
+      {
+        "step_id": "step-4",
+        "verdict": "issue",
+        "issues": [
+          "issue-4"
+        ]
+      },
+      {
+        "step_id": "step-5",
+        "verdict": "issue",
+        "issues": [
+          "issue-5"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "28b2637c86ee94159cfd2aa742811006760645abf72fc1ecbde0b0a660187fdc",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "0cf1cf949d0ce5c095bf239278864011a4c8da3837fc7bfbff63d40d5234ac6a",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "8a8f6d2d8af4422cbc9fd63e052fa2a814a58cbe0a44d6006e9ce32af2cfd9c8",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 3,
+            "evidence_sha256": "2c96fb4e4993283db73f937e1d7bbce67b428c1ae2eead7e19ddc2fb6e31896d",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 4,
+            "evidence_sha256": "626a07fd25e705abed93f92d2a48b40affd582b1fa78d04f6bbb6972c143a3f0",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "28b2637c86ee94159cfd2aa742811006760645abf72fc1ecbde0b0a660187fdc",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "0cf1cf949d0ce5c095bf239278864011a4c8da3837fc7bfbff63d40d5234ac6a",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "8a8f6d2d8af4422cbc9fd63e052fa2a814a58cbe0a44d6006e9ce32af2cfd9c8",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 3,
+            "evidence_sha256": "2c96fb4e4993283db73f937e1d7bbce67b428c1ae2eead7e19ddc2fb6e31896d",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 4,
+            "evidence_sha256": "626a07fd25e705abed93f92d2a48b40affd582b1fa78d04f6bbb6972c143a3f0",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "28b2637c86ee94159cfd2aa742811006760645abf72fc1ecbde0b0a660187fdc",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "0cf1cf949d0ce5c095bf239278864011a4c8da3837fc7bfbff63d40d5234ac6a",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "8a8f6d2d8af4422cbc9fd63e052fa2a814a58cbe0a44d6006e9ce32af2cfd9c8",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 3,
+            "evidence_sha256": "2c96fb4e4993283db73f937e1d7bbce67b428c1ae2eead7e19ddc2fb6e31896d",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 4,
+            "evidence_sha256": "626a07fd25e705abed93f92d2a48b40affd582b1fa78d04f6bbb6972c143a3f0",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "28b2637c86ee94159cfd2aa742811006760645abf72fc1ecbde0b0a660187fdc",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "0cf1cf949d0ce5c095bf239278864011a4c8da3837fc7bfbff63d40d5234ac6a",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "8a8f6d2d8af4422cbc9fd63e052fa2a814a58cbe0a44d6006e9ce32af2cfd9c8",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 3,
+              "evidence_sha256": "2c96fb4e4993283db73f937e1d7bbce67b428c1ae2eead7e19ddc2fb6e31896d",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 4,
+              "evidence_sha256": "626a07fd25e705abed93f92d2a48b40affd582b1fa78d04f6bbb6972c143a3f0",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-4",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-5",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}
