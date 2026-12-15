@@ -76,6 +76,20 @@ class EvalSessionTests {
     }
 
     @Test
+    void textMixedWithACommandIsNotRunAndGetsTheHint() throws IOException {
+        when(agent.current(USER_ID)).thenReturn(new ChatFlowResponse(ChatState.CONFIRMING, List.of(),
+                null, null, null, null, List.of()));
+
+        run(request("1", "The requirements look right. /confirm"));
+
+        verify(agent, org.mockito.Mockito.never()).confirmRequirements(USER_ID);
+        verify(agent, org.mockito.Mockito.never()).handleMessage(org.mockito.ArgumentMatchers.anyLong(),
+                org.mockito.ArgumentMatchers.anyString());
+        assertThat(replies().getFirst().get("output").stringValue())
+                .isEqualTo("/confirm, /cancel, or clarify your requirements");
+    }
+
+    @Test
     void routesChatCommandsAndAnswersRejectedRequestsWithoutStopping() throws IOException {
         when(agent.confirmRequirements(USER_ID))
                 .thenThrow(new IllegalStateException("Expected chat state CONFIRMING but was GATHERING"));

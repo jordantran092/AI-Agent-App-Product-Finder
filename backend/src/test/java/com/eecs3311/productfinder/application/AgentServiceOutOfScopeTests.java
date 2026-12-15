@@ -124,6 +124,21 @@ class AgentServiceOutOfScopeTests {
         assertThat(sessions.getOrCreate(USER).getLastMatch()).isNull();
     }
 
+    @Test
+    void theSharedServiceKnowsNoSlashCommandsSoWebTextGoesToTheModel() {
+        ChatSession session = sessions.getOrCreate(USER);
+        session.setPendingRequirements(requirements());
+        session.transitionTo(ChatState.CONFIRMING);
+        when(extractor.extract(any(), any())).thenReturn(RequirementsExtractionResult.ready(requirements()));
+
+        ChatFlowResponse response = service.handleMessage(USER, "The requirements look right. /confirm");
+
+        org.mockito.Mockito.verify(extractor).extract(any(), any());
+        org.mockito.Mockito.verifyNoInteractions(matcher);
+        assertThat(response.history()).extracting("content")
+                .noneMatch(content -> content.toString().contains("clarify your requirements"));
+    }
+
     private ChatSession presented() {
         ChatSession session = sessions.getOrCreate(USER);
         session.setPendingRequirements(requirements());

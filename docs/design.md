@@ -990,7 +990,7 @@ The user points out the agentʼs misunderstanding, the agent states its current 
 
 The user cancels, the session returns to GATHERING.
 
-The user sends a message unrelated to product search, the agent says it cannot help with it, and the session stays in CONFIRMING with the same pending requirements. In the CLI, any text sent instead of a command while the session stays in CONFIRMING is followed by "Please use a legal command such as /confirm".
+The user sends a message unrelated to product search, the agent says it cannot help with it, and the session stays in CONFIRMING with the same pending requirements. Slash commands exist only in the text interfaces (the CLI and the KUMA evaluation mode); the web app uses buttons and shows no command text. In those text interfaces a message that mixes text with a command (for example "The requirements look right. /confirm") is invalid: the command is not run, the agent is not called, the session stays in CONFIRMING, and the reply is "/confirm, /cancel, or clarify your requirements". In the CLI, every reply that leaves the session in CONFIRMING (the first list of requirements, a correction, an unrelated request, or reopening chat) ends with "ASSISTANT: /confirm, /cancel, or clarify your requirements"; for mixed input that hint is the reply itself and is shown once.
 
 **Postconditions:**
 
@@ -1892,8 +1892,8 @@ sequenceDiagram
                 CLI->>Agent: handleMessage(userId, text)
                 Agent-->>CLI: Requirements and confirmation need
                 CLI-->>User: Print requirements and ask for confirmation
-                opt Text sent while still CONFIRMING
-                    CLI-->>User: Please use a legal command such as /confirm
+                opt Session is in CONFIRMING
+                    CLI-->>User: ASSISTANT: /confirm, /cancel, or clarify your requirements
                 end
             else Message unrelated to product search
                 CLI->>Agent: handleMessage(userId, text)

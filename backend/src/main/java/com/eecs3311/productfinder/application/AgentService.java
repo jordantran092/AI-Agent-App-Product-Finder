@@ -74,16 +74,7 @@ public class AgentService {
             if (extraction.outOfScope()) {
                 session.addMessage(MessageRole.ASSISTANT, outOfScopeText(session.getState()));
                 sessionStore.save(session);
-                return new ChatFlowResponse(
-                        session.getState(),
-                        session.getHistory(),
-                        session.getPendingRequirements(),
-                        null,
-                        loadLastMatch(session),
-                        null,
-                        List.of(),
-                        true
-                );
+                return unchanged(session);
             }
             if (session.getState() != ChatState.GATHERING) {
                 session.transitionTo(ChatState.GATHERING);
@@ -272,6 +263,20 @@ public class AgentService {
 
     private String confirmationText() {
         return "Please confirm the requirements shown.";
+    }
+
+    /** An out-of-scope step: same state, pending requirements and recommendation. */
+    private ChatFlowResponse unchanged(ChatSession session) {
+        return new ChatFlowResponse(
+                session.getState(),
+                session.getHistory(),
+                session.getPendingRequirements(),
+                null,
+                loadLastMatch(session),
+                null,
+                List.of(),
+                true
+        );
     }
 
     /** Refusal for a message unrelated to product search; the chat state is left as it was. */

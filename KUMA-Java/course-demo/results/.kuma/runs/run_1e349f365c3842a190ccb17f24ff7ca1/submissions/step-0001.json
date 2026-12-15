@@ -1,0 +1,96 @@
+{
+  "input_id": "step-2",
+  "status": "completed",
+  "output": "MacBook Pro 14-inch (M4) 48 GB / 1024 GB (A3112-48GB-1024GB-0306) — 715.99 at Amazon.ca (NEW)\nThe MacBook Pro 14-inch (M4) with 48 GB RAM and 1 TB SSD at $715.99 best fits the requirements: it comfortably exceeds the 16 GB minimum and stays well under $1,000. It offers substantially more memory and storage than similarly priced alternatives—for example, it costs only $16 more than the 32 GB/512 GB OmniBook at $699.99 while doubling both RAM and storage. The main trade-off is choosing macOS/Apple M4 hardware when no operating system was specified.\nReply /buywait <how urgently you need it> for buy-or-wait advice, or /retry to search again.",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "file_diff": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "complete",
+      "reasons": []
+    }
+  },
+  "file_evidence": null,
+  "local_diffs": {},
+  "logs": [],
+  "missing": [],
+  "dropped_count": 0,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_1e349f365c3842a190ccb17f24ff7ca1",
+      "case_id": "java-course-preflight",
+      "input_id": "step-2",
+      "spans": [],
+      "dropped_count": 0,
+      "truncated": false,
+      "reasons": []
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 0,
+      "retained_spans": 0,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 0,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_1e349f365c3842a190ccb17f24ff7ca1",
+      "input_id": "step-2",
+      "step_id": "step-2",
+      "submission_id": "submission-41a7ba1c3a2d8a925456a34ed3724988",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "0168e4865e2d21b7f180f6deb48b8629cc0a7914fadd7340563309e95c8f6dd3",
+          "size_bytes": 208,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "59786d842d6108d4e0f29c1367f9a22601a0df20d3b6743d46af3b8f17985813"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "not_captured",
+      "observed_count": null,
+      "retained_count": 0,
+      "omitted_count": null,
+      "reasons": [
+        "not_enabled"
+      ]
+    }
+  }
+}

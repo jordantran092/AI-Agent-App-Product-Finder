@@ -3,6 +3,7 @@ package com.eecs3311.productfinder.eval;
 import com.eecs3311.productfinder.application.AgentService;
 import com.eecs3311.productfinder.application.BuyWaitRecommendation;
 import com.eecs3311.productfinder.application.ChatFlowResponse;
+import com.eecs3311.productfinder.cli.TextChatCommands;
 import com.eecs3311.productfinder.application.llm.LLMException;
 import com.eecs3311.productfinder.domain.catalog.ProductSpecValidationException;
 import com.eecs3311.productfinder.domain.chat.ChatState;
@@ -89,6 +90,10 @@ public final class EvalSession {
             if (command.equals("/buywait") || command.startsWith("/buywait ")) {
                 String urgency = text.substring("/buywait".length()).strip();
                 return describe(agentService.recommend(userId, urgency));
+            }
+            if (TextChatCommands.containsCommand(text)) {
+                // Text mixed with a command: the command is not run and the state is unchanged.
+                return TextChatCommands.invalidInputReply(agentService.current(userId).state());
             }
             return describe(agentService.handleMessage(userId, input));
         } catch (LLMException | RequirementsValidationException | ProductSpecValidationException failure) {

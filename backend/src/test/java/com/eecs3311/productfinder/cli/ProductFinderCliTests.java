@@ -123,34 +123,60 @@ class ProductFinderCliTests {
                 .doesNotContain("Type /save");
     }
 
-    @Test
-    void textSentWhileConfirmingIsAnsweredAndRemindsTheUserToUseACommand() {
-        when(agentService.current(USER_ID)).thenReturn(response(ChatState.CONFIRMING, null));
-        when(agentService.handleMessage(USER_ID, "The requirements look right."))
-                .thenReturn(response(ChatState.CONFIRMING, null));
-
-        assertThat(runChat("The requirements look right."))
-                .contains("Please use a legal command such as /confirm");
-    }
+    private static final String HINT_LINE = "ASSISTANT: /confirm, /cancel, or clarify your requirements";
 
     @Test
-    void noCommandReminderWhenTheMessageLeavesConfirmation() {
-        when(agentService.current(USER_ID)).thenReturn(response(ChatState.CONFIRMING, null));
-        when(agentService.handleMessage(USER_ID, "Actually I want something else."))
-                .thenReturn(response(ChatState.GATHERING, null));
-
-        assertThat(runChat("Actually I want something else."))
-                .doesNotContain("Please use a legal command");
-    }
-
-    @Test
-    void noCommandReminderOutsideConfirmation() {
+    void theFirstConfirmationShowsTheHint() {
         when(agentService.current(USER_ID)).thenReturn(response(ChatState.GATHERING, null));
         when(agentService.handleMessage(USER_ID, "I need a laptop."))
                 .thenReturn(response(ChatState.CONFIRMING, null));
 
-        assertThat(runChat("I need a laptop."))
-                .doesNotContain("Please use a legal command");
+        assertThat(hintCount(runChat("I need a laptop."))).isEqualTo(1);
+    }
+
+    @Test
+    void everyLaterReplyWhileConfirmingShowsTheHintAgain() {
+        when(agentService.current(USER_ID)).thenReturn(response(ChatState.CONFIRMING, null));
+        when(agentService.handleMessage(USER_ID, "Make it under $900."))
+                .thenReturn(response(ChatState.CONFIRMING, null));
+
+        // Once when chat opens in CONFIRMING, once after the correction.
+        assertThat(hintCount(runChat("Make it under $900."))).isEqualTo(2);
+    }
+
+    @Test
+    void noHintOnceTheMessageLeavesConfirmation() {
+        when(agentService.current(USER_ID)).thenReturn(response(ChatState.CONFIRMING, null));
+        when(agentService.handleMessage(USER_ID, "Actually I want something else."))
+                .thenReturn(response(ChatState.GATHERING, null));
+
+        // Only the one shown when chat opens in CONFIRMING.
+        assertThat(hintCount(runChat("Actually I want something else."))).isEqualTo(1);
+    }
+
+    @Test
+    void noHintOutsideConfirmation() {
+        when(agentService.current(USER_ID)).thenReturn(response(ChatState.GATHERING, null));
+        when(agentService.handleMessage(USER_ID, "I need something good."))
+                .thenReturn(response(ChatState.GATHERING, null));
+
+        assertThat(hintCount(runChat("I need something good."))).isZero();
+    }
+
+    @Test
+    void textMixedWithACommandIsNotRunAndShowsTheHint() {
+        when(agentService.current(USER_ID)).thenReturn(response(ChatState.CONFIRMING, null));
+
+        String printed = runChat("The requirements look right. /confirm");
+
+        verify(agentService, never()).confirmRequirements(anyLong());
+        verify(agentService, never()).handleMessage(anyLong(), org.mockito.ArgumentMatchers.anyString());
+        // Once when chat opens in CONFIRMING, once as the reply to the invalid input.
+        assertThat(hintCount(printed)).isEqualTo(2);
+    }
+
+    private static int hintCount(String printed) {
+        return printed.split(java.util.regex.Pattern.quote(HINT_LINE), -1).length - 1;
     }
 
     /** Signs in, opens chat, sends one chat line, then leaves. Returns everything printed. */

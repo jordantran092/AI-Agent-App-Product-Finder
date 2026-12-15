@@ -1,1 +1,23 @@
-/.kuma/
+# KUMA's local working data stays out of Git (request records, local report copies, runtime files,
+# and the trial, failed and early preflight runs).
+/.kuma/*
+!/.kuma/runs/
+/.kuma/runs/*
+
+# Shared evidence: the step submissions (the agent's reply to each input) for the ten official Cases
+# and the two Section 7 preflight retests. Checked before publishing: no keys, tokens, passwords,
+# emails, local paths, logs or stack traces, and KUMA's sensitive_detected flag is false.
+# Ten official Cases (analyses 01-10):
+!/.kuma/runs/run_aaba5429bf5e4fec981ba07f43ac5cff/
+!/.kuma/runs/run_af853212b7e54601b7699b711427052e/
+!/.kuma/runs/run_301f000326b24befa3372bce388538a0/
+!/.kuma/runs/run_08338283d8df4ba790edf3f14567c86f/
+!/.kuma/runs/run_3b66332be72f4654b5a34739b1dc846f/
+!/.kuma/runs/run_112faf7a03eb41fea40c6ca1657b89b3/
+!/.kuma/runs/run_635c414fc2a741ceb4d8a78ec466ce5a/
+!/.kuma/runs/run_e14ca2e9096a4ab5a7dc08cfee79fb74/
+!/.kuma/runs/run_8596ea8e371d45aabfe00f4c58f58f48/
+!/.kuma/runs/run_c475b90c7f5742478498333c466a1528/
+# Section 7 retests (Case 04 and Case 01 inputs replayed through preflight):
+!/.kuma/runs/run_1e349f365c3842a190ccb17f24ff7ca1/
+!/.kuma/runs/run_961884b967c44169a022d2b8012c8b62/

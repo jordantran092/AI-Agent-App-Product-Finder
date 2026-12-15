@@ -130,7 +130,7 @@ price-agent> add iPhone 16
 price-agent> list
 ```
 
-Answer any follow-up questions before `/confirm`. If a recommendation is returned, `/save` adds it to your saved list with the offer that was shown, like **Save product** in the web app; `/buywait` asks for buy-or-wait advice. If `add` returns a suggestion, use `confirm-add <product-id>` with the ID it prints. Use the ID shown by `list` with commands such as `product <product-id>`, `price <product-id>`, `summary <product-id>`, and `note <product-id> Check warranty`.
+Answer any follow-up questions before `/confirm`. While requirements await confirmation, each reply ends with `ASSISTANT: /confirm, /cancel, or clarify your requirements`; send a command on its own line, because text mixed with a command (for example `looks good /confirm`) is not run and leaves the chat unchanged. If a recommendation is returned, `/save` adds it to your saved list with the offer that was shown, like **Save product** in the web app; `/buywait` asks for buy-or-wait advice. If `add` returns a suggestion, use `confirm-add <product-id>` with the ID it prints. Use the ID shown by `list` with commands such as `product <product-id>`, `price <product-id>`, `summary <product-id>`, and `note <product-id> Check warranty`.
 
 ## Tests and checks
 
@@ -149,6 +149,76 @@ npm.cmd run lint
 Most backend tests use an in-memory PostgreSQL-compatible H2 database. `PostgresRepositoryIntegrationTests` starts a disposable PostgreSQL 17 Testcontainers instance to verify migrations and repository operations; Docker must be running for this test. The frontend test suite uses Vitest, jsdom, and Testing Library to exercise the primary user flows and alternatives. DeepSeek interactions are tested with controlled HTTP responses.
 
 To verify startup against the actual local PostgreSQL container, start the container as above, then run `.\mvnw.cmd spring-boot:run` from `backend/` and check `http://localhost:8080/actuator/health`.
+
+`.\mvnw.cmd test` also writes a JaCoCo coverage report to `backend/target/site/jacoco/index.html` (and `jacoco.csv`).
+
+## KUMA evaluation
+
+The agent can be evaluated with the KUMA kit in `KUMA-Java/course-demo`. KUMA's harness runs inside Docker and starts the agent as `java -jar my-agent.jar --eval-session`: it sends one JSON line per input on stdin (`id`, `input`, `otlp`), and the agent answers each with one JSON line on stdout (`id`, `output`, `telemetry_export_ok`), keeping the conversation for the whole Case. Diagnostics go to stderr. The entry point is `backend/src/main/java/com/eecs3311/productfinder/eval/`, and the agent profile with its behavioural requirements (BR-01 to BR-16) is `KUMA-Java/course-demo/requirement.md`.
+
+In eval mode a command must be the whole input: `/confirm`, `/cancel`, `/retry` or `/buywait <how urgently you need it>`. Any other text is a shopping request or correction; text mixed with a command is not run as the command and leaves the conversation unchanged.
+
+### 1. Build the agent JAR
+
+From the repository root, build the JAR and copy it to the name the kit expects:
+
+```powershell
+Set-Location backend
+.\mvnw.cmd package
+Copy-Item target\product-finder-0.1.0-SNAPSHOT.jar ..\KUMA-Java\course-demo\my-agent.jar -Force
+Set-Location ..
+```
+
+Rebuild and copy again after every code change; otherwise preflight and evaluation keep running the old agent.
+
+### 2. Configure
+
+Start PostgreSQL (see **Local PostgreSQL**) and make sure Docker Desktop is running:
+
+```powershell
+docker compose up -d
+```
+
+In the terminal that will run KUMA, set the DeepSeek key as in **Setting the DeepSeek API key**. For the official evaluation, also set the KUMA key and the number of inputs per Case:
+
+```powershell
+$secureKey = Read-Host "KUMA API key" -AsSecureString
+$env:KUMA_API_KEY = [System.Net.NetworkCredential]::new("", $secureKey).Password
+Remove-Variable secureKey
+$env:KUMA_MAX_STEPS = '5'
+```
+
+If you changed the Compose database credentials, also set `DB_USERNAME` and `DB_PASSWORD`.
+
+### 3. Run preflight (local check)
+
+Preflight sends inputs you write to the agent in one session and prints whether it answered each one. It makes no hosted Case or Judge calls and uses no KUMA credits (it does call DeepSeek). From `KUMA-Java/course-demo`:
+
+```powershell
+Set-Location KUMA-Java\course-demo
+$env:PREFLIGHT_INPUTS = '["I need a laptop under $1000 with at least 16 GB of RAM.", "/confirm", "/buywait within a week"]'
+powershell -ExecutionPolicy Bypass -File .\run-kuma.ps1 -Mode preflight
+```
+
+`run-kuma.ps1` builds the KUMA image with `my-agent.jar`, connects the container to the Compose PostgreSQL (`postgres:5432`), and runs the kit's `preflight.py`. `PREFLIGHT_INPUTS` takes 1 to 10 inputs. A successful run ends with `Preflight: execution PASS; <n> Inputs in one Java session`; PASS means every input was answered in order, so check the replies yourself (see **Results** below). `-ExecutionPolicy Bypass` applies to that one run only and does not change the machine's policy.
+
+### 4. Run the official evaluation
+
+Each run asks KUMA to generate one Case, sends its inputs to the agent, and has the KUMA Judge assess the replies. Run it once per Case until you have the number of completed Cases you need:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run-kuma.ps1 -Mode evaluate
+```
+
+### Results
+
+Everything is written under `KUMA-Java/course-demo/results/`:
+
+| Path | Contents |
+|---|---|
+| `run_<id>-case.json` | The generated Case: its title, Strategy Group and inputs |
+| `run_<id>.json` | The Judge report: status (`pass`, `issue` or `insufficient_evidence`), issues and per-step verdicts |
+| `.kuma/runs/run_<id>/submissions/step-0000.json`, … | The agent's actual reply to each input |
 
 
 

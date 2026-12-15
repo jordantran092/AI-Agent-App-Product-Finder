@@ -196,14 +196,12 @@ public class ProductFinderCli implements CommandLineRunner {
                 if (recommendation.priceHistory() == null) {
                     System.out.println("No price history is available.");
                 }
+            } else if (TextChatCommands.containsCommand(message)) {
+                // Text mixed with a command: the command is not run and the state is unchanged.
+                ChatState state = agentService.current(currentUser.getId()).state();
+                System.out.println("ASSISTANT: " + TextChatCommands.invalidInputReply(state));
             } else {
-                ChatState before = agentService.current(currentUser.getId()).state();
-                ChatFlowResponse response = agentService.handleMessage(currentUser.getId(), message);
-                printChat(response);
-                // Requirements are awaiting confirmation and the user sent text instead of a command.
-                if (before == ChatState.CONFIRMING && response.state() == ChatState.CONFIRMING) {
-                    System.out.println("Please use a legal command such as /confirm");
-                }
+                printChat(agentService.handleMessage(currentUser.getId(), message));
             }
             // A blank line separates each reply from the next chat prompt.
             System.out.println();
@@ -218,6 +216,10 @@ public class ProductFinderCli implements CommandLineRunner {
         System.out.println("State: " + response.state());
         if (response.requirements() != null) {
             System.out.println("Requirements: " + response.requirements());
+        }
+        // Every reply that leaves requirements awaiting confirmation ends with what may be sent next.
+        if (response.state() == ChatState.CONFIRMING) {
+            System.out.println("ASSISTANT: " + TextChatCommands.CONFIRMING_HINT);
         }
         if (response.match() != null) {
             var match = response.match();
