@@ -2,7 +2,7 @@
 
 Product Finder is a product-discovery application with a Java 21 / Spring Boot backend and a React frontend. On startup, the backend seeds its local catalog to 2,500 entries across the eight supported categories. It uses familiar product families and Canadian retailer names, but generated product configurations, model identifiers, inventory, prices, price history, and reviews are synthetic and are not live offers or a verified manufacturer SKU list. All prices and budgets are in Canadian dollars (CAD). 
 
-Feature demonstration videos can be seen in the **Feature-to-implementation mapping** section of the **stage2-report** PDF.
+**Feature demonstration:** https://youtu.be/wI7CAK5QsxM?si=q7QTnuNz8DRwvMHW
 
 ## Requirements
 
